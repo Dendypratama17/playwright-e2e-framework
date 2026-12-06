@@ -1,0 +1,32 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { PASSWORD } from '../data/users';
+
+export class LoginPage {
+  readonly username: Locator;
+  readonly password: Locator;
+  readonly submit: Locator;
+  readonly error: Locator;
+
+  constructor(private readonly page: Page) {
+    this.username = page.getByTestId('username');
+    this.password = page.getByTestId('password');
+    this.submit = page.getByTestId('login-button');
+    this.error = page.getByTestId('error');
+  }
+
+  async open() {
+    await this.page.goto('/');
+    await expect(this.submit).toBeVisible();
+  }
+
+  async login(username: string, password: string = PASSWORD) {
+    await this.username.fill(username);
+    await this.password.fill(password);
+    await this.submit.click();
+  }
+
+  async expectError(text: string | RegExp) {
+    await expect(this.error).toBeVisible();
+    await expect(this.error).toContainText(text);
+  }
+}
